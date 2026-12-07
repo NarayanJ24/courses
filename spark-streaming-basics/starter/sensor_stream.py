@@ -78,8 +78,13 @@ def task1(spark):
 
 
 def task2(spark):
-    """TODO: temperature in °F and a filter for readings above 30 °C."""
-    raise NotImplementedError
+    """Print readings above 30 °C with their temperature in Fahrenheit."""
+    df = (
+        read_sensors(spark)
+        .withColumn("temperature_f", F.col("temperature") * 9 / 5 + 32)
+        .where(F.col("temperature") > 30)
+    )
+    return [console(df, "task2_alerts")]
 
 
 def task3(spark):
