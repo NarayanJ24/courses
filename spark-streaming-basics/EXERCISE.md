@@ -97,5 +97,10 @@ d) Report only windows with **at least 5 alerts**.
 
 e) Write the result to the console and to a **CSV file sink** in `output/task6_alerts/` (with a checkpoint in `checkpoints/task6_alerts/`). Columns: `window_start`, `window_end`, `room`, `alerts`, `max_temp`, `max_humidity`.
 
-Run it with `./run.sh starter/sensor_stream.py 6` (Windows: `.\run.cmd starter/sensor_stream.py 6`).
+Run Task 6:
+
+- Windows: 
+Terminal 1 `.\run.cmd starter/sensor_stream.py [taskNo]`
+Terminal 2 `.\generate.cmd`
+
 
