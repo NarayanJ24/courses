@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+.jupyter/
+
+# Apache Spark / PySpark
+spark-warehouse/
+metastore_db/
+derby.log
+spark-events/
+spark-temp/
+spark-local/
+checkpoint/
+checkpoints/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Generated outputs
+output/
+outputs/
+results/
+
+# Python build and distribution
+build/
+dist/
+*.egg-info/
+
+# VS Code and other IDEs
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Apache Spark / Hadoop generated files
+*.crc
+_SUCCESS
+.sparkStaging/
+
+# Runtime process files
+*.pid
+
+# Local Docker configuration
+docker-compose.override.yml
+compose.override.yml

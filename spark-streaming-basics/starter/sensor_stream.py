@@ -1,0 +1,111 @@
+"""
+Exercise: Spark Structured Streaming Basics – Building Sensors
+==============================================================
+
+Starter code. Complete every TODO (see EXERCISE.md).
+
+Run a task (from the project folder, container running, generator started in a 2nd terminal):
+
+    ./run.sh starter/sensor_stream.py 1
+    ./run.sh starter/sensor_stream.py 4a,4b
+"""
+import os
+import sys
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INPUT = os.path.join(ROOT, "data", "input")
+os.makedirs(INPUT, exist_ok=True)       # the streaming source needs the folder to exist
+OUTPUT = os.path.join(ROOT, "output")
+CHECKPOINTS = os.path.join(ROOT, "checkpoints")
+
+# TODO (Task 1): define the schema of the sensor events (see EXERCISE.md, section 2)
+SCHEMA: T.StructType = None
+
+
+# --------------------------------------------------------------------------- helpers (provided)
+def build_spark() -> SparkSession:
+    spark = (
+        SparkSession.builder.appName("sensor-stream")
+        .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.sql.session.timeZone", "UTC")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("WARN")
+    return spark
+
+
+def console(df: DataFrame, name: str, mode: str = "append", rows: int = 50):
+    """Start a streaming query that prints every micro-batch to the terminal."""
+    return (
+        df.writeStream.queryName(name)
+        .format("console")
+        .outputMode(mode)
+        .option("truncate", "false")
+        .option("numRows", rows)
+        .start()
+    )
+
+
+# --------------------------------------------------------------------------- your code
+def read_sensors(spark: SparkSession) -> DataFrame:
+    """TODO (Task 1): streaming DataFrame over data/input, exactly one file per micro-batch."""
+    raise NotImplementedError
+
+
+def task1(spark):
+    """TODO: print the raw stream (+ the name of the file each row came from)."""
+    raise NotImplementedError
+
+
+def task2(spark):
+    """TODO: temperature in °F and a filter for readings above 30 °C."""
+    raise NotImplementedError
+
+
+def task3(spark):
+    """TODO: running statistics per room (count, avg, max temperature)."""
+    raise NotImplementedError
+
+
+def task4a(spark):
+    """TODO: 5-minute tumbling windows per room."""
+    raise NotImplementedError
+
+
+def task4b(spark):
+    """TODO: 10-minute sliding windows every 5 minutes (server room)."""
+    raise NotImplementedError
+
+
+def task5(spark):
+    """TODO: watermark + append mode + CSV file sink."""
+    raise NotImplementedError
+
+
+def task6(spark):
+    """TODO: indoor-climate alerts - filter, 10-minute windows, watermark, CSV file sink."""
+    raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- main (provided)
+TASKS = {"1": task1, "2": task2, "3": task3, "4a": task4a, "4b": task4b, "5": task5,
+         "6": task6}
+
+
+def main():
+    wanted = sys.argv[1].split(",") if len(sys.argv) > 1 else ["1"]
+    unknown = [t for t in wanted if t not in TASKS]
+    if unknown:
+        sys.exit(f"unknown task(s) {unknown}; choose from {list(TASKS)}")
+    spark = build_spark()
+    queries = [q for t in wanted for q in TASKS[t](spark)]
+    print("Running:", [q.name for q in queries], "– stop with Ctrl+C", flush=True)
+    spark.streams.awaitAnyTermination()
+
+
+if __name__ == "__main__":
+    main()

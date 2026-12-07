@@ -1,0 +1,16 @@
+services:
+  spark:
+    image: spark:4.0.4-python3      # official Apache Spark image, no custom build needed
+    container_name: spark-basics
+    hostname: spark-basics          # fixed host name instead of a random container ID ...
+    extra_hosts:
+      - "spark-basics:127.0.0.1"    # ... that always resolves (Spark needs to look up its own host name)
+    user: root                      # avoids permission problems with the mounted folder
+    working_dir: /opt/work
+    command: ["sleep", "infinity"]  # keep the container running; jobs are started with ./run.sh
+    volumes:
+      - ./:/opt/work                # this project folder = /opt/work in the container
+    ports:
+      - "4040:4040"                 # Spark UI of the running job
+    environment:
+      PYSPARK_PYTHON: python3
