@@ -88,8 +88,18 @@ def task2(spark):
 
 
 def task3(spark):
-    """TODO: running statistics per room (count, avg, max temperature)."""
-    raise NotImplementedError
+    """Print cumulative reading counts and temperature statistics per room."""
+    df = (
+        read_sensors(spark)
+        .groupBy("room")
+        .agg(
+            F.count("*").alias("reading_count"),
+            F.avg("temperature").alias("avg_temperature"),
+            F.max("temperature").alias("max_temperature"),
+        )
+        .orderBy("room")
+    )
+    return [console(df, "task3_running_stats", mode="complete")]
 
 
 def task4a(spark):
