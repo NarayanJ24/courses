@@ -165,8 +165,42 @@ def task5(spark):
 
 
 def task6(spark):
-    """TODO: indoor-climate alerts - filter, 10-minute windows, watermark, CSV file sink."""
-    raise NotImplementedError
+    """Write finalized indoor-climate alert windows to the console and CSV."""
+    df = (
+        read_sensors(spark)
+        .where(
+            (F.col("temperature") > 26)
+            | (F.col("humidity") > 57)
+        )
+        .withWatermark("event_time", "2 minutes")
+        .groupBy(F.window("event_time", "10 minutes"), "room")
+        .agg(
+            F.count("*").alias("alerts"),
+            F.max("temperature").alias("max_temp"),
+            F.max("humidity").alias("max_humidity"),
+        )
+        .where(F.col("alerts") >= 5)
+        .select(
+            F.col("window.start").alias("window_start"),
+            F.col("window.end").alias("window_end"),
+            "room",
+            "alerts",
+            "max_temp",
+            "max_humidity",
+        )
+    )
+    console_query = console(df, "task6_console", mode="append")
+    csv_query = (
+        df.writeStream
+        .queryName("task6_csv")
+        .format("csv")
+        .outputMode("append")
+        .option("header", "true")
+        .option("path", os.path.join(OUTPUT, "task6_alerts"))
+        .option("checkpointLocation", os.path.join(CHECKPOINTS, "task6_alerts"))
+        .start()
+    )
+    return [console_query, csv_query]
 
 
 # --------------------------------------------------------------------------- main (provided)
