@@ -103,13 +103,32 @@ def task3(spark):
 
 
 def task4a(spark):
-    """TODO: 5-minute tumbling windows per room."""
-    raise NotImplementedError
+    """Print per-room temperature statistics in 5-minute event-time windows."""
+    df = (
+        read_sensors(spark)
+        .groupBy(F.window("event_time", "5 minutes"), "room")
+        .agg(
+            F.count("*").alias("reading_count"),
+            F.avg("temperature").alias("avg_temperature"),
+            F.max("temperature").alias("max_temperature"),
+        )
+    )
+    return [console(df, "task4a_windows", mode="update")]
 
 
 def task4b(spark):
-    """TODO: 10-minute sliding windows every 5 minutes (server room)."""
-    raise NotImplementedError
+    """Print server-room statistics in 10-minute windows sliding every 5 minutes."""
+    df = (
+        read_sensors(spark)
+        .where(F.col("room") == "server-room")
+        .groupBy(F.window("event_time", "10 minutes", "5 minutes"), "room")
+        .agg(
+            F.count("*").alias("reading_count"),
+            F.avg("temperature").alias("avg_temperature"),
+            F.max("temperature").alias("max_temperature"),
+        )
+    )
+    return [console(df, "task4b_windows", mode="update")]
 
 
 def task5(spark):
