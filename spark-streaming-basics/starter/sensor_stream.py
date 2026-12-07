@@ -22,8 +22,13 @@ os.makedirs(INPUT, exist_ok=True)       # the streaming source needs the folder 
 OUTPUT = os.path.join(ROOT, "output")
 CHECKPOINTS = os.path.join(ROOT, "checkpoints")
 
-# TODO (Task 1): define the schema of the sensor events (see EXERCISE.md, section 2)
-SCHEMA: T.StructType = None
+SCHEMA: T.StructType = T.StructType([
+    T.StructField("sensor_id", T.StringType()),
+    T.StructField("room", T.StringType()),
+    T.StructField("temperature", T.DoubleType()),
+    T.StructField("humidity", T.DoubleType()),
+    T.StructField("event_time", T.TimestampType()),
+])
 
 
 # --------------------------------------------------------------------------- helpers (provided)
@@ -53,12 +58,23 @@ def console(df: DataFrame, name: str, mode: str = "append", rows: int = 50):
 # --------------------------------------------------------------------------- your code
 def read_sensors(spark: SparkSession) -> DataFrame:
     """TODO (Task 1): streaming DataFrame over data/input, exactly one file per micro-batch."""
-    raise NotImplementedError
+
+    return (
+        spark.readStream
+        .schema(SCHEMA)
+        .option("maxFilesPerTrigger", 1)
+        .json(INPUT)
+    )
 
 
 def task1(spark):
     """TODO: print the raw stream (+ the name of the file each row came from)."""
-    raise NotImplementedError
+
+    df = read_sensors(spark).select(
+        "*",
+        F.col("_metadata.file_name").alias("file_name"),
+    )
+    return [console(df, "task1_raw")]
 
 
 def task2(spark):
