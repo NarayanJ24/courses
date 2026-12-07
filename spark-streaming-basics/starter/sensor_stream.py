@@ -132,8 +132,36 @@ def task4b(spark):
 
 
 def task5(spark):
-    """TODO: watermark + append mode + CSV file sink."""
-    raise NotImplementedError
+    """Write finalized 5-minute window statistics to the console and CSV."""
+    windowed = (
+        read_sensors(spark)
+        .withWatermark("event_time", "5 minutes")
+        .groupBy(F.window("event_time", "5 minutes"), "room")
+        .agg(
+            F.count("*").alias("reading_count"),
+            F.avg("temperature").alias("avg_temperature"),
+            F.max("temperature").alias("max_temperature"),
+        )
+    )
+    df = windowed.select(
+        F.col("window.start").alias("window_start"),
+        F.col("window.end").alias("window_end"),
+        "room",
+        "reading_count",
+        "avg_temperature",
+        "max_temperature",
+    )
+    console_query = console(df, "task5_console", mode="append")
+    csv_query = (
+        df.writeStream
+        .queryName("task5_csv")
+        .format("csv")
+        .outputMode("append")
+        .option("path", os.path.join(OUTPUT, "task5_windows"))
+        .option("checkpointLocation", os.path.join(CHECKPOINTS, "task5_windows"))
+        .start()
+    )
+    return [console_query, csv_query]
 
 
 def task6(spark):
